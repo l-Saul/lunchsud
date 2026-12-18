@@ -71,10 +71,12 @@ src/proxy.ts         renova a sessão nas rotas do líder e recusa POST de outro
   emenda com a faixa azul do topo e com o rodapé azul, em vez de um branco que
   destoava (pedido do dono). O conteúdo continua creme, porque o `body` tem
   `min-h-screen`.
-- **`<SpeedInsights />`** (`@vercel/speed-insights/next`), depois do `Footer`:
-  mede as Core Web Vitals de cada visita e manda para o Speed Insights da
-  Vercel. O script carrega com `defer` de `/_vercel/speed-insights/`, fora do
-  `matcher` do `proxy.ts`; no `next dev` só registra no console.
+- **`<Analytics />` e `<SpeedInsights />`**, depois do `Footer`. O primeiro
+  (`@vercel/analytics/next`) conta páginas vistas e visitantes, sem cookie, no
+  Web Analytics da Vercel; o segundo (`@vercel/speed-insights/next`) mede as
+  Core Web Vitals de cada visita, no Speed Insights. Os scripts carregam com
+  `defer` de `/_vercel/insights/` e `/_vercel/speed-insights/`, fora do
+  `matcher` do `proxy.ts`; no `next dev` só registram no console.
 
 ## `globals.css`: tema e CSS global
 
