@@ -510,9 +510,14 @@ mandar o link da ala no grupo do WhatsApp. Props: `slug`, `nomeAla`. O link é
 1. `signOut({ scope: 'local' })`: só limpa os cookies da sessão neste aparelho,
    sem a ida à rede que o `'global'` (padrão) faz para revogar a sessão em todos
    os dispositivos. Era o que deixava o Sair lento.
-2. Em `finally`, **navegação real** com `window.location.assign('/admin')` (não
-   `router.push`): uma requisição limpa ao `/admin`, com os cookies já apagados
-   e sem cache de RSC. Evita o vaivém `/admin` ↔ `/dashboard` que prendia a tela.
+2. Em `finally`, **navegação real** com `window.location.replace('/admin')`
+   (não `router.push`): uma requisição limpa ao `/admin`, com os cookies já
+   apagados e sem cache de RSC. Evita o vaivém `/admin` ↔ `/dashboard` que
+   prendia a tela. `replace`, e não `assign`, tira o painel do histórico: com
+   `assign`, o Voltar depois do Sair abria `/dashboard`, que redireciona para
+   `/admin`, e o botão parecia não funcionar. O lint do Next
+   (`no-location-assign-relative-destination`) avisa em `assign` e `href` com
+   endereço relativo; aqui a navegação completa é de propósito.
 
 `botao('dourado')` (pedido do dono), na linha azul da ala (fora da faixa):
 fundo dourado, texto marinho (7,8:1), ícone de saída + **"Sair"**, 48px de
@@ -563,7 +568,7 @@ Agendamentos. Props: `meses` (`YYYY-MM`[]: o atual e o seguinte),
 - **"Enviar no WhatsApp"** (ícone de balão): abre o menu de compartilhar do
   aparelho com a imagem (`navigator.share({ files, title: 'Almoços de
   <mês>' })`); a pessoa escolhe o WhatsApp. **Só aparece se o aparelho
-  compartilha arquivo** (`navigator.canShare({ files })`, testado ao montar):
+  compartilha arquivo** (`navigator.canShare({ files })`, testado no navegador):
   no computador quase nunca, então lá só há "Baixar" (e ele fica azul,
   `primario`); com os dois, "Enviar no WhatsApp" é o azul e "Baixar" o
   `secundario`. Cancelar o menu (`AbortError`) não mostra erro.
@@ -576,7 +581,7 @@ Como a imagem é feita:
 
 1. Um container `#export-root` **0×0, fixo e escondido** (`overflow: hidden`,
    `z-index: -1`, `pointer-events: none`) recebe por portal (`createPortal`,
-   só depois de montar no navegador) o `#calendar-export`: o `MonthImage` em
+   só no navegador) o `#calendar-export`: o `MonthImage` em
    **1024×1024** (`LADO_DA_IMAGEM`), só para virar imagem. O PNG sai com
    2048×2048 (`pixelRatio: 2`).
 2. `gerarDiasDoMes(mes, agendamentos)` monta `{ data, numero, agendamentos }`
@@ -584,6 +589,13 @@ Como a imagem é feita:
 3. Espera **2 frames** (`requestAnimationFrame` duplo, para o DOM escondido já
    ter pintado), captura com `html-to-image` (`toPng`, `pixelRatio: 2`, fundo
    branco) e cria o arquivo.
+
+**Portal e "Enviar no WhatsApp" só no navegador, sem efeito.** `mounted` e
+`podeEnviar` vêm de `useSyncExternalStore` com inscrição vazia
+(`semInscricao`, o mesmo padrão da `Home`): no servidor e na hidratação valem
+`false`, e o React troca para o valor do navegador logo depois. Com
+`setState` num `useEffect`, a regra `react-hooks/set-state-in-effect` quebra o
+lint, porque o efeito força um segundo render em cascata.
 
 Atenção: `gerarDiasDoMes` monta a data com `toISOString()` (UTC). Funciona nos
 fusos das Américas (atrás de UTC); num navegador em fuso à frente de UTC as

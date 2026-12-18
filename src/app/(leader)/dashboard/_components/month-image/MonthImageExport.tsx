@@ -5,7 +5,7 @@
 'use client';
 
 import { toPng } from 'html-to-image';
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import MonthImage, { LADO_DA_IMAGEM } from './MonthImage';
 import { MonthTabs } from '@/components/MonthTabs';
 import { Spinner } from '@/components/Spinner';
@@ -25,6 +25,13 @@ type Props = {
     meses: string[];
     agendamentos: Agendamento[];
 };
+
+const semInscricao = () => () => {};
+
+function compartilhaArquivo() {
+    const teste = new File([''], 'teste.png', { type: 'image/png' });
+    return typeof navigator.canShare === 'function' && navigator.canShare({ files: [teste] });
+}
 
 function waitForRender() {
     return new Promise<void>(resolve => {
@@ -59,14 +66,8 @@ export default function MonthImageExport({ meses, agendamentos }: Props) {
     const [mes, setMes] = useState(meses[0]);
     const [acao, setAcao] = useState<'baixar' | 'enviar' | null>(null);
     const [erro, setErro] = useState('');
-    const [mounted, setMounted] = useState(false);
-    const [podeEnviar, setPodeEnviar] = useState(false);
-
-    useEffect(() => {
-        setMounted(true);
-        const teste = new File([''], 'teste.png', { type: 'image/png' });
-        setPodeEnviar(typeof navigator.canShare === 'function' && navigator.canShare({ files: [teste] }));
-    }, []);
+    const mounted = useSyncExternalStore(semInscricao, () => true, () => false);
+    const podeEnviar = useSyncExternalStore(semInscricao, compartilhaArquivo, () => false);
 
     const diasDoMes = useMemo(
         () => gerarDiasDoMes(mes, agendamentos),

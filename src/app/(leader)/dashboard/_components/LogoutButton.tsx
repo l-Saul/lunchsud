@@ -20,7 +20,7 @@ export function LogoutButton() {
         try {
             await supabase.auth.signOut({ scope: 'local' });
         } finally {
-            window.location.assign('/admin');
+            window.location.replace('/admin');
         }
     }
 
