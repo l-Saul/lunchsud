@@ -5,6 +5,7 @@
 
 import type { Metadata, Viewport } from "next"
 import { Source_Sans_3, Source_Serif_4 } from "next/font/google"
+import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Footer } from "@/components/Footer"
 import { urlPublica } from "@/lib/site-url"
 import "./globals.css"
@@ -99,6 +100,7 @@ export default function RootLayout({
                 </div>
 
                 <Footer />
+                <SpeedInsights />
             </body>
         </html>
     )

@@ -23,7 +23,7 @@ alto contraste, poucos passos, sem conta para agendar.
 | Dados no cliente | SWR (só as alas da busca da home) |
 | Imagem do mês | `html-to-image` (PNG) + Web Share API |
 | E-mail ao líder | `nodemailer` 10 pelo SMTP do Gmail; Vercel Cron diário |
-| Hospedagem | Vercel, funções em `gru1` (São Paulo) |
+| Hospedagem | Vercel, funções em `gru1` (São Paulo), Speed Insights |
 | Node | `>= 20.11` |
 
 Sem framer-motion, sem biblioteca de UI: animações só em CSS.
