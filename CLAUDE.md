@@ -32,7 +32,7 @@ contraste, poucos passos, sem aglomerar informação.
 | `src/app/(leader)/<rota>/**` (`admin`, `acesso`, `redefinir-senha`, `dashboard`) | `docs/routes_<rota>.md` |
 | `src/app/auth/confirmar/**` | `docs/routes_auth-confirmar.md` |
 | `src/app/api/**` | `docs/routes_api.md` |
-| `src/app/` raiz (`layout`, `globals.css`, `not-found`, `manifest`, `robots`, `sitemap`, `opengraph-image`), `src/proxy.ts`, `next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs` | `docs/src_app.md` |
+| `src/app/` raiz (`layout`, `globals.css`, `not-found`, `manifest`, `robots`, `sitemap`, `opengraph-image`), `src/proxy.ts`, `next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`, `Makefile`, `.github/**`, `.nvmrc`, `.editorconfig`, `.env.example` | `docs/src_app.md` |
 | `src/components/**` | `docs/src_components.md` |
 | `src/hooks/**` | `docs/src_hooks.md` |
 | `src/lib/**` | `docs/src_lib.md` |
@@ -91,13 +91,17 @@ Regras:
 - **Supabase no plano Free:** 200 conexões Realtime simultâneas (cada página de
   ala aberta = 1), sem backup automático, projeto pausa após 7 dias sem uso.
   Projete pensando nesses limites.
-- `npm run dev` · `npm run build` · `npm run lint` (= `eslint src`; **não** use
-  `next lint`, foi removido no Next 16).
-- Antes de concluir uma mudança, rode `npx tsc --noEmit`, `npm run lint` **e**
-  `npm run build`. Hoje o lint passa **limpo (0 erros, 0 warnings)**: mantenha assim.
-- **Nunca rode `npm run build` com o `npm run dev` aberto:** os dois disputam o
+- **`make` lista os comandos:** `make setup` (instala e cria o `.env.local`),
+  `make dev`, `make check` (tipos e lint, o mesmo que o GitHub Actions roda),
+  `make build` e `make production`. O `npm run lint` é `eslint src`: **não** use
+  `next lint`, foi removido no Next 16.
+- Antes de concluir uma mudança, rode `make check` **e** `make build`. Hoje o
+  lint passa **limpo (0 erros, 0 warnings)**: mantenha assim.
+- **Node 26**, fixado no `.nvmrc` (nvm e Actions) e no `engines` do
+  `package.json` (Vercel). Trocar a versão é trocar os dois e o `@types/node`.
+- **Nunca rode `make build` com o `make dev` aberto:** os dois disputam o
   diretório `.next` e corrompem o cache (erro `ENOENT … build-manifest.json`).
-  Pare um antes do outro; para só checar tipos, use `npx tsc --noEmit`. Se o
+  Pare um antes do outro; para só checar tipos, use `npm run typecheck`. Se o
   `dev` for do usuário, não o derrube: faça o build numa cópia do projeto fora
   do repositório.
 
@@ -107,6 +111,9 @@ Regras:
   na Vercel). Só recebe código pronto, vindo da `dev`.
 - **`dev` = desenvolvimento.** Todo ajuste é feito aqui; trabalhe sempre nela.
 - Não existe mais `main`: não recrie.
+- **`make production` publica:** roda o `make check`, faz merge da `dev` na
+  `master` e dá push. Recusa rodar na própria `master` ou com alteração sem
+  commit, e num conflito desfaz o merge sem publicar. Só com pedido do dono.
 - **Proibido `git commit` e `git merge` sem pedido explícito do usuário**, em
   qualquer branch. O mesmo vale para `git push`. Por padrão, deixe as mudanças no
   working tree e diga o que foi alterado.

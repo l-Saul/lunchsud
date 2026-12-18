@@ -24,7 +24,7 @@ alto contraste, poucos passos, sem conta para agendar.
 | Imagem do mês | `html-to-image` (PNG) + Web Share API |
 | E-mail ao líder | `nodemailer` 10 pelo SMTP do Gmail; Vercel Cron diário |
 | Hospedagem | Vercel, funções em `gru1` (São Paulo), Web Analytics, Speed Insights |
-| Node | `>= 20.11` |
+| Node | 26 (`.nvmrc` e `engines`) |
 
 Sem framer-motion, sem biblioteca de UI: animações só em CSS.
 
@@ -139,6 +139,9 @@ completo, checks, permissões, Realtime, migrations e templates de e-mail:
   se trata no Firewall da Vercel, não travando o usuário.
 - Cron protegido por `CRON_SECRET` (fecha se a variável não existir). E-mail
   nunca segura nem desfaz uma ação (`after()`, falha só no log).
+- Dependências: `npm audit` no GitHub Actions em todo push, alertas do
+  Dependabot e um PR semanal de atualização contra a `dev`.
+- Como reportar uma falha: [`SECURITY.md`](SECURITY.md).
 
 ---
 
@@ -199,12 +202,13 @@ Arquivos `.env*` são ignorados pelo git.
 
 ## Rodar localmente
 
-Pré-requisitos: Node 20.11+, um projeto no Supabase e (para publicar) conta na Vercel.
+Pré-requisitos: Node 26 (o `.nvmrc` diz a versão: com nvm, `nvm use`), `make`,
+um projeto no Supabase e (para publicar) conta na Vercel.
 
 1. **Instalar**
    ```bash
    git clone https://github.com/<usuario>/lunchsud.git && cd lunchsud
-   npm install
+   make setup           # npm ci e cria o .env.local a partir do .env.example
    ```
 2. **Banco**: no SQL Editor do Supabase, rode **todo** o
    [`supabase/schema.sql`](supabase/schema.sql) (tabelas, trigger, RLS,
@@ -214,11 +218,11 @@ Pré-requisitos: Node 20.11+, um projeto no Supabase e (para publicar) conta na 
    *URL Configuration*, defina **Site URL** = `http://localhost:3000` e a mesma
    URL em **Redirect URLs**. Cole os templates de `supabase/email/` em *Email
    Templates* e configure um **SMTP próprio** em *Emails → SMTP Settings*.
-4. **Variáveis**: crie `.env.local` com as variáveis da tabela acima
-   (*Project Settings → API*).
+4. **Variáveis**: preencha o `.env.local` com as variáveis da tabela acima
+   (*Project Settings → API*). O `.env.example` tem a lista, sem valores.
 5. **Rodar**
    ```bash
-   npm run dev          # http://localhost:3000
+   make dev             # http://localhost:3000
    ```
 6. **Virar owner**: cadastre-se em `/admin` e rode no SQL Editor:
    ```sql
@@ -231,21 +235,23 @@ Pré-requisitos: Node 20.11+, um projeto no Supabase e (para publicar) conta na 
 
 | Comando | O que faz |
 |---|---|
-| `npm run dev` | servidor de desenvolvimento |
-| `npm run build` | build de produção |
+| `make` | lista os comandos, o mesmo que `make help` |
+| `make setup` | `npm ci` e cria o `.env.local` a partir do `.env.example`, se ele ainda não existir |
+| `make dev` | servidor de desenvolvimento |
+| `make check` | tipos (`npm run typecheck`) e lint (`eslint src`; o `next lint` saiu no Next 16). O GitHub Actions roda o mesmo em todo push, mais o `npm audit` |
+| `make build` | build de produção |
+| `make production` | roda o `check`, faz merge da `dev` na `master` e dá push. É o deploy |
 | `npm run start` | serve o build |
-| `npm run lint` | `eslint src` (o `next lint` saiu no Next 16) |
-| `npx tsc --noEmit` | checagem de tipos |
 
-Antes de concluir uma mudança: `npx tsc --noEmit`, `npm run lint` (hoje: 0
-erros, 0 avisos) e `npm run build`. **Nunca rode `build` com o `dev` aberto**:
+Antes de concluir uma mudança: `make check` (hoje: 0 erros, 0 avisos) e
+`make build`. **Nunca rode `build` com o `dev` aberto**:
 os dois disputam a pasta `.next` e corrompem o cache (`ENOENT …
 build-manifest.json`).
 
 ## Deploy
 
 - **Branches:** `master` = produção (Vercel), `dev` = desenvolvimento. Código
-  chega na `master` só vindo da `dev`.
+  chega na `master` só vindo da `dev`, pelo `make production`.
 - **Vercel:** importe o repositório, configure as variáveis de ambiente e faça o
   deploy. `vercel.json` fixa a região `gru1` e cria o cron diário
   (`0 11 * * *` = 8h em São Paulo; no plano Hobby pode atrasar até ~1 hora).

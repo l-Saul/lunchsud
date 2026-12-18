@@ -357,3 +357,42 @@ Ver [routes_api.md](routes_api.md).
 
 `strict`, `moduleResolution: bundler`, `jsx: react-jsx` e o atalho
 **`@/*` → `src/*`** (`import { isPday } from '@/lib/date'`).
+
+### `Makefile`
+
+`make` sem comando lista os alvos (`make help`), com a descrição que cada um traz
+no próprio arquivo. `make setup` roda `npm ci` e cria o `.env.local` a partir do
+`.env.example`, se ele não existir. `make check` é a régua: `npm run typecheck`
+(`tsc --noEmit`) e `npm run lint`. `make production` recusa rodar na `master` ou
+com alteração sem commit, roda o `check`, faz merge da `dev` na `master` e dá
+push; num conflito, desfaz o merge e volta para a `dev` sem publicar.
+
+### `.github/`: CI e Dependabot
+
+- **`workflows/check.yml`** roda, em todo push, os passos do `make check` e mais
+  `npm audit --omit=dev --audit-level=moderate`, com o Node do `.nvmrc`. Falha
+  nova publicada deixa o push vermelho sem mudança no código: a correção é
+  atualizar o pacote, não desligar o passo. Passo novo no `make check` entra aqui
+  também.
+- **`dependabot.yml`** abre, toda segunda, um PR contra a `dev` com as
+  atualizações de npm e do GitHub Actions. As de versão menor e de correção vêm
+  num PR só; versão maior vem em PR próprio.
+
+No GitHub ficam ligados os alertas do Dependabot, o reporte privado de
+vulnerabilidade e a busca de segredo com bloqueio de push. Como reportar uma
+falha e o que o site faz para se proteger estão no
+[`SECURITY.md`](../SECURITY.md), que muda no mesmo trabalho quando uma proteção
+entra ou sai.
+
+### `.nvmrc`, `engines` e `.editorconfig`
+
+O Node é o 26: o `.nvmrc` vale para o nvm e o Actions, e o `engines` do
+`package.json` para a Vercel. Com `engines` aberto (`>=`), a Vercel ignorava a
+versão do projeto e avisava a cada build que subiria sozinha de versão maior.
+Trocar a versão é trocar os dois e o `@types/node`. O `.editorconfig` fixa UTF-8,
+fim de linha `lf` e 4 espaços (2 em JSON e YAML, tab no `Makefile`).
+
+### `.env.example`
+
+A lista das variáveis do `.env.local`, sem valores. Variável nova entra nele e na
+tabela do `README.md` no mesmo trabalho.
